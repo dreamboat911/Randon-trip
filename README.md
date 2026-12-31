@@ -15,27 +15,59 @@ npx expo start
 
 휴대폰에 **Expo Go** 앱을 설치하고 터미널에 뜨는 QR 코드를 찍으면 바로 실행됩니다.
 
+## 주요 기능
+
+- 날짜·기간(당일치기~3박 4일)을 고르면 하루를 오전·점심·오후·저녁으로 나눠 랜덤으로 채웁니다.
+- 지역은 17개 시·도 중에서 고르거나 랜덤으로 뽑습니다.
+- 필터: 이동 수단, 이동 반경, 못 먹는 음식
+- 여행 날짜에 열리는 축제가 있으면 오후 일정에 들어갈 수 있습니다.
+- 마음에 안 드는 칸은 여행마다 5번까지 다시 뽑을 수 있습니다.
+- 동선 약도, 카카오맵 연결, 일정 공유
+
+## 데이터
+
+인증키가 없으면 앱에 담긴 유명 명소·시장 데이터(`src/data/sample/places.ts`)로 동작합니다.
+이 데이터는 사진이 없고 좌표가 근삿값이며, 축제는 열리는 달만 담고 있습니다.
+
+한국관광공사 TourAPI를 쓰면 사진, 주소, 설명, 실제 축제 날짜가 나옵니다.
+
+1. [공공데이터포털](https://www.data.go.kr/data/15101578/openapi.do)에서 "한국관광공사_국문 관광정보 서비스"를 활용 신청합니다.
+2. `.env.example`을 `.env.local`로 복사하고 인증키를 넣습니다.
+3. `npx expo start --clear`로 다시 실행합니다.
+
+`.env.local`은 저장소에 올라가지 않습니다. 다만 `EXPO_PUBLIC_` 값은 빌드한 앱 안에 들어가므로,
+스토어에 공개하기 전에는 인증키를 가진 중계 서버를 두는 편이 안전합니다.
+
 ## 폴더 구조
 
 ```
 src/
   app/            화면 (Expo Router: 파일 하나 = 화면 하나)
-  components/     공통 UI 컴포넌트
-  domain/         여행·장소·일정 타입 (출처·국가에 독립적)
-  data/sources/   장소 데이터 출처 (TourAPI 등, 갈아 끼울 수 있는 구조)
+  components/     공통 UI
+  domain/         타입과 랜덤 일정 생성 로직
+  data/           지역 목록, 내장 장소, 데이터 출처(TourAPI·내장)
+  services/       일정 생성·저장 흐름
   storage/        기기 저장소
-  i18n/           다국어 문구 (현재 한국어)
-  theme/          색상 등 디자인 값
+  i18n/           화면 문구 (현재 한국어)
+  theme/          색상
 ```
 
-## 개발 단계
+해외로 넓힐 때는 `PlaceSource`를 구현한 새 데이터 출처와 지역 목록을 추가합니다.
+언어를 늘릴 때는 `src/i18n/locales/`에 파일을 만들어 `src/i18n/index.ts`에 등록합니다.
 
-1. [x] 프로젝트 세팅 (화면 이동, 다국어 구조, 기기 저장소)
-2. [ ] 데이터 연결: 한국관광공사 TourAPI
-3. [ ] 랜덤 일정 생성 로직 + 테스트
-4. [ ] 화면 구현: 홈, 여행 설정, 뽑기 연출, 일정 결과, 장소 상세
-5. [ ] 지도·길찾기 연결, 뽑기 애니메이션
+## 검사
 
-## 인증키
+```bash
+npm test
+npm run typecheck
+npm run lint
+```
 
-API 인증키는 저장소에 올리지 않습니다. `.env.local` 같은 로컬 파일(이미 `.gitignore`에 포함)로 관리합니다.
+## 앱 빌드
+
+```bash
+npx eas-cli@latest build --profile preview --platform android   # 설치용 APK
+npx eas-cli@latest build --profile production                   # 스토어 제출용
+```
+
+Expo 계정이 필요합니다. iOS 빌드에는 Apple Developer 계정도 필요합니다.

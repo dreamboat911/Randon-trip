@@ -48,6 +48,15 @@ export interface Place {
   address?: string;
   imageUrl?: string;
   description?: string;
+  phone?: string;
+  /** 대표 메뉴 등 짧은 설명 */
+  tagline?: string;
+  /** 이 장소에서 주로 파는 음식 종류. 음식 필터에 쓴다. */
+  foodTags?: FoodRestriction[];
+  /** 좌표가 근삿값이면 true. 길찾기를 이름 검색으로 연결한다. */
+  approximateLocation?: boolean;
+  /** 날짜가 확정되지 않은 축제(매년 비슷한 시기에 열림) */
+  dateUnconfirmed?: boolean;
   /** 행사·축제 기간 */
   startDate?: ISODate;
   endDate?: ISODate;
@@ -75,4 +84,7 @@ export interface Trip {
   regionWasRandom: boolean;
   filters: TripFilters;
   days: TripDay[];
+  /** 일정을 만든 데이터 출처. 다시 뽑을 때도 같은 출처를 쓴다. */
+  sourceId: string;
+  rerollsLeft: number;
 }

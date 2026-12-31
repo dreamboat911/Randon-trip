@@ -17,6 +17,7 @@ function detectLanguage(): SupportedLanguage {
   return code in resources ? (code as SupportedLanguage) : DEFAULT_LANGUAGE;
 }
 
+// eslint-disable-next-line import/no-named-as-default-member
 void i18n.use(initReactI18next).init({
   resources,
   lng: detectLanguage(),

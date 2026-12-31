@@ -2,11 +2,10 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/theme/colors';
 
-/** 아직 구현 전인 화면에 임시로 쓰는 안내 */
-export function Placeholder({ message }: { message: string }) {
+export function Message({ text }: { text: string }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>{message}</Text>
+      <Text style={styles.text}>{text}</Text>
     </View>
   );
 }
