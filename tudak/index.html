@@ -23,11 +23,40 @@ body { overflow: hidden; color-scheme: light; background: #fff; word-break: keep
 textarea, input { outline: none; }
 .loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #FFD5DD; color: #393337; font: 600 16px/1.5 -apple-system, system-ui, sans-serif; }
 .loading img { width: min(64vw, 300px); height: auto; }
+.loading p { max-width: 300px; margin: 0; padding: 0 24px; text-align: center; font-weight: 400; }
+.loading a { min-height: 52px; padding: 0 28px; border-radius: 26px; display: flex; align-items: center; color: inherit; }
+.loading a.main { background: #393337; color: #fff; text-decoration: none; }
 </style>
 </head>
 <body>
 <div id="root"><div class="loading"><img src="/Randon-trip/tudak/loading.webp" alt=""><span>불러오는 중이에요</span></div></div>
 <noscript>자바스크립트를 켜야 볼 수 있어요.</noscript>
-<script src="/Randon-trip/tudak/_expo/static/js/web/entry-38376b5935ff7b9a90fc74b2477456eb.js" defer></script>
+<script>
+function start() {
+  ["/Randon-trip/tudak/_expo/static/js/web/entry-0fd69f40ac4f607e0cabc1b1ed635dfd.js"].forEach(function (src) {
+    var script = document.createElement('script');
+    script.src = src;
+    script.async = false;
+    document.body.appendChild(script);
+  });
+}
+if (/KAKAOTALK/i.test(navigator.userAgent)) {
+  var outside = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+  var box = document.querySelector('.loading');
+  box.querySelector('span').textContent = '인터넷 앱에서 열고 있어요';
+  box.insertAdjacentHTML('beforeend',
+    '<p>카톡 안에서 시작하면 나중에 계정이 달라질 수 있어서, 크롬이나 삼성 인터넷 같은 인터넷 앱으로 열어요.</p>' +
+    '<a class="main" href="' + outside + '">인터넷 앱으로 열기</a><a href="#">여기서 그냥 쓸게요</a>');
+  box.lastChild.onclick = function (event) {
+    event.preventDefault();
+    box.innerHTML = '<span>불러오는 중이에요</span>';
+    start();
+  };
+  // 안내 화면이 다 그려진 뒤에 넘긴다.
+  addEventListener('load', function () { location.href = outside; });
+} else {
+  start();
+}
+</script>
 </body>
 </html>
