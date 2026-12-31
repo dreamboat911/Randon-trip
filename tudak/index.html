@@ -23,17 +23,18 @@ body { overflow: hidden; color-scheme: light; background: #fff; word-break: keep
 textarea, input { outline: none; }
 .loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #FFD5DD; color: #393337; font: 600 16px/1.5 -apple-system, system-ui, sans-serif; }
 .loading img { width: min(64vw, 300px); height: auto; }
+.loading small { font-size: 15px; }
 .loading p { max-width: 300px; margin: 0; padding: 0 24px; text-align: center; font-weight: 400; }
 .loading a { min-height: 52px; padding: 0 28px; border-radius: 26px; display: flex; align-items: center; color: inherit; }
 .loading a.main { background: #393337; color: #fff; text-decoration: none; }
 </style>
 </head>
 <body>
-<div id="root"><div class="loading"><img src="/Randon-trip/tudak/loading.webp" alt=""><span>불러오는 중이에요</span></div></div>
+<div id="root"><div class="loading"><img src="/Randon-trip/tudak/loading.webp" alt=""><span>불러오는 중이에요</span><small>만든이 달다공</small></div></div>
 <noscript>자바스크립트를 켜야 볼 수 있어요.</noscript>
 <script>
 function start() {
-  ["/Randon-trip/tudak/_expo/static/js/web/entry-26d01557a41a023008cf662f67f122a5.js"].forEach(function (src) {
+  ["/Randon-trip/tudak/_expo/static/js/web/entry-ab7dcbc64c40e0d88fa41bca97c1d6bd.js"].forEach(function (src) {
     var script = document.createElement('script');
     script.src = src;
     script.async = false;
