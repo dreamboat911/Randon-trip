@@ -18,6 +18,7 @@ import { createTrip } from '@/services/tripService';
 import { colors } from '@/theme/colors';
 import { todayISO } from '@/utils/date';
 import { notify } from '@/utils/dialog';
+import { useWide } from '@/utils/useWide';
 
 const TRANSPORTS: TransportMode[] = ['car', 'transit'];
 const RADII: TravelRadius[] = ['near', 'medium', 'any'];
@@ -27,6 +28,7 @@ const NIGHTS = Array.from({ length: MAX_NIGHTS + 1 }, (_, i) => i);
 export default function TripNewScreen() {
   const { t } = useTranslation();
   const format = useFormat();
+  const wide = useWide();
   const [today] = useState(() => todayISO());
   const [startDate, setStartDate] = useState(today);
   const [nights, setNights] = useState(1);
@@ -67,44 +69,64 @@ export default function TripNewScreen() {
     router.replace({ pathname: '/trip/[id]', params: { id: tripId } });
   }, [tripId]);
 
+  const when = (
+    <>
+      <Section title={t('tripNew.when')}>
+        <Calendar start={startDate} nights={nights} min={today} onChange={setStartDate} />
+      </Section>
+      <Section title={t('tripNew.howLong')} radio>
+        {NIGHTS.map((n) => (
+          <Chip key={n} label={format.duration(n)} selected={n === nights} onPress={() => setNights(n)} />
+        ))}
+      </Section>
+    </>
+  );
+  const how = (
+    <>
+      <Section title={t('tripNew.where')} radio>
+        <Chip label={t('tripNew.regionRandom')} selected={!region} onPress={() => setRegion(null)} />
+        {KR_REGIONS.map((r) => (
+          <Chip key={r.code} label={r.name} selected={region?.code === r.code} onPress={() => setRegion(r)} />
+        ))}
+      </Section>
+      <Section title={t('tripNew.transport')} radio>
+        {TRANSPORTS.map((v) => (
+          <Chip key={v} label={t(`transport.${v}`)} selected={v === transport} onPress={() => setTransport(v)} />
+        ))}
+      </Section>
+      <Section title={t('tripNew.radius')} radio>
+        {RADII.map((v) => (
+          <Chip key={v} label={t(`radius.${v}`)} selected={v === radius} onPress={() => setRadius(v)} />
+        ))}
+      </Section>
+      <Section title={t('tripNew.food')} hint={t('tripNew.foodHint')} chips>
+        {FOODS.map((v) => (
+          <Chip
+            key={v}
+            role="checkbox"
+            label={t(`food.${v}`)}
+            selected={foodRestrictions.includes(v)}
+            onPress={() => toggleFood(v)}
+          />
+        ))}
+      </Section>
+    </>
+  );
+
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Section title={t('tripNew.when')}>
-          <Calendar start={startDate} nights={nights} min={today} onChange={setStartDate} />
-        </Section>
-        <Section title={t('tripNew.howLong')} radio>
-          {NIGHTS.map((n) => (
-            <Chip key={n} label={format.duration(n)} selected={n === nights} onPress={() => setNights(n)} />
-          ))}
-        </Section>
-        <Section title={t('tripNew.where')} radio>
-          <Chip label={t('tripNew.regionRandom')} selected={!region} onPress={() => setRegion(null)} />
-          {KR_REGIONS.map((r) => (
-            <Chip key={r.code} label={r.name} selected={region?.code === r.code} onPress={() => setRegion(r)} />
-          ))}
-        </Section>
-        <Section title={t('tripNew.transport')} radio>
-          {TRANSPORTS.map((v) => (
-            <Chip key={v} label={t(`transport.${v}`)} selected={v === transport} onPress={() => setTransport(v)} />
-          ))}
-        </Section>
-        <Section title={t('tripNew.radius')} radio>
-          {RADII.map((v) => (
-            <Chip key={v} label={t(`radius.${v}`)} selected={v === radius} onPress={() => setRadius(v)} />
-          ))}
-        </Section>
-        <Section title={t('tripNew.food')} hint={t('tripNew.foodHint')} chips>
-          {FOODS.map((v) => (
-            <Chip
-              key={v}
-              role="checkbox"
-              label={t(`food.${v}`)}
-              selected={foodRestrictions.includes(v)}
-              onPress={() => toggleFood(v)}
-            />
-          ))}
-        </Section>
+      <ScrollView contentContainerStyle={[styles.content, wide && styles.spread]}>
+        {wide ? (
+          <>
+            <View style={styles.page}>{when}</View>
+            <View style={styles.page}>{how}</View>
+          </>
+        ) : (
+          <>
+            {when}
+            {how}
+          </>
+        )}
       </ScrollView>
       <BottomBar>
         <Button label={t('tripNew.submit')} disabled={drawing} onPress={submit} />
@@ -145,6 +167,8 @@ function Section({ title, hint, radio, chips, children }: SectionProps) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 40, gap: 36 },
+  spread: { flexDirection: 'row', gap: 40 },
+  page: { flex: 1, gap: 36 },
   section: { gap: 14 },
   sectionTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BottomBar } from '@/components/BottomBar';
 import { Button } from '@/components/Button';
@@ -18,10 +18,13 @@ import { categoryColors, colors } from '@/theme/colors';
 import { confirmDestructive, notify } from '@/utils/dialog';
 import { distanceKm } from '@/utils/geo';
 import { success } from '@/utils/haptics';
+import { shareText } from '@/utils/shareText';
+import { useWide } from '@/utils/useWide';
 
 export default function TripDetailScreen() {
   const { t } = useTranslation();
   const format = useFormat();
+  const wide = useWide();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [trip, setTrip] = useState<Trip | null>();
   /** 다시 뽑는 중인 칸 ("일-칸") */
@@ -72,10 +75,10 @@ export default function TripDetailScreen() {
       duration: format.duration(trip.nights),
     });
     try {
-      await Share.share({ message: [title, ...lines].join('\n') });
-    } catch (error) {
-      // 웹에서는 공유 창을 닫아도 AbortError가 난다.
-      if ((error as Error).name !== 'AbortError') notify(t('common.error'), t('common.retry'));
+      const result = await shareText([title, ...lines].join('\n'));
+      if (result === 'copied') notify(t('tripDetail.copied'), t('tripDetail.copiedBody'));
+    } catch {
+      notify(t('common.error'), t('common.retry'));
     }
   };
 
@@ -92,49 +95,68 @@ export default function TripDetailScreen() {
       },
     });
 
+  const summary = (
+    <View style={wide ? styles.heroPage : styles.hero}>
+      <Text style={styles.heroLabel}>
+        {t(trip.regionWasRandom ? 'tripDetail.regionPicked' : 'tripDetail.regionChosen')}
+      </Text>
+      <Text accessibilityRole="header" style={[styles.heroTitle, wide && styles.heroTitleWide]}>
+        {trip.region.name}
+      </Text>
+      <Text style={styles.heroMeta}>
+        {format.duration(trip.nights)} · {format.tripDates(trip.startDate, trip.nights)}
+      </Text>
+      <View style={styles.rerollBadge}>
+        <Ionicons name="dice" size={16} color={colors.text} />
+        <Text style={styles.rerollBadgeText}>
+          {trip.rerollsLeft > 0
+            ? t('tripDetail.rerollsLeft', { left: trip.rerollsLeft })
+            : t('tripDetail.rerollsNone')}
+        </Text>
+      </View>
+      {wide && (
+        <View style={styles.heroButton}>
+          <Button label={t('tripDetail.share')} onPress={share} />
+        </View>
+      )}
+    </View>
+  );
+  const days = (
+    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+      {!wide && summary}
+      {trip.days.map((day, dayIndex) => (
+        <DaySection
+          key={day.date}
+          day={day}
+          dayIndex={dayIndex}
+          tripId={trip.id}
+          canReroll={trip.rerollsLeft > 0 && !rerolling}
+          showReroll={trip.rerollsLeft > 0}
+          rerolling={rerolling}
+          onReroll={reroll}
+        />
+      ))}
+      {trip.sourceId === SAMPLE_SOURCE_ID && (
+        <Text style={styles.notice}>{t('tripDetail.sampleNotice')}</Text>
+      )}
+      <Pressable accessibilityRole="button" onPress={remove} style={styles.delete}>
+        <Text style={styles.deleteText}>{t('tripDetail.delete')}</Text>
+      </Pressable>
+    </ScrollView>
+  );
+
+  // 펼친 폴드에서는 왼쪽에 요약, 오른쪽에 일정을 나란히 둔다.
+  if (wide) {
+    return (
+      <View style={[styles.container, styles.spread]}>
+        {summary}
+        {days}
+      </View>
+    );
+  }
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
-          <Text style={styles.heroLabel}>
-            {t(trip.regionWasRandom ? 'tripDetail.regionPicked' : 'tripDetail.regionChosen')}
-          </Text>
-          <Text accessibilityRole="header" style={styles.heroTitle}>
-            {trip.region.name}
-          </Text>
-          <Text style={styles.heroMeta}>
-            {format.duration(trip.nights)} · {format.tripDates(trip.startDate, trip.nights)}
-          </Text>
-          <View style={styles.rerollBadge}>
-            <Ionicons name="dice" size={16} color={colors.text} />
-            <Text style={styles.rerollBadgeText}>
-              {trip.rerollsLeft > 0
-                ? t('tripDetail.rerollsLeft', { left: trip.rerollsLeft })
-                : t('tripDetail.rerollsNone')}
-            </Text>
-          </View>
-        </View>
-
-        {trip.days.map((day, dayIndex) => (
-          <DaySection
-            key={day.date}
-            day={day}
-            dayIndex={dayIndex}
-            tripId={trip.id}
-            canReroll={trip.rerollsLeft > 0 && !rerolling}
-            showReroll={trip.rerollsLeft > 0}
-            rerolling={rerolling}
-            onReroll={reroll}
-          />
-        ))}
-
-        {trip.sourceId === SAMPLE_SOURCE_ID && (
-          <Text style={styles.notice}>{t('tripDetail.sampleNotice')}</Text>
-        )}
-        <Pressable accessibilityRole="button" onPress={remove} style={styles.delete}>
-          <Text style={styles.deleteText}>{t('tripDetail.delete')}</Text>
-        </Pressable>
-      </ScrollView>
+      {days}
       <BottomBar>
         <Button label={t('tripDetail.share')} onPress={share} />
       </BottomBar>
@@ -266,7 +288,12 @@ function SlotCard({ slot, order, busy, canReroll, showReroll, onReroll, onOpen }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  spread: { flexDirection: 'row' },
+  page: { flex: 1 },
   content: { padding: 20, paddingBottom: 32, gap: 32 },
+  heroPage: { width: '50%', padding: 32, justifyContent: 'center', backgroundColor: colors.sun, gap: 6 },
+  heroTitleWide: { fontSize: 72, lineHeight: 86 },
+  heroButton: { marginTop: 28 },
   hero: { padding: 24, borderRadius: 24, backgroundColor: colors.sun, gap: 4 },
   heroLabel: { fontSize: 14, fontWeight: '600', color: colors.text },
   heroTitle: { fontSize: 44, lineHeight: 54, fontWeight: '900', color: colors.text },

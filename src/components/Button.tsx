@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors } from '@/theme/colors';
@@ -25,6 +26,17 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
     >
       <Text style={[styles.label, secondary && styles.secondaryLabel]}>{label}</Text>
     </Pressable>
+  );
+}
+
+/** 다른 앱이나 사이트를 여는 버튼. 웹에서는 진짜 링크여야 새 창이 막히지 않는다. */
+export function LinkButton({ label, href }: { label: string; href: `https://${string}` }) {
+  return (
+    <Link href={href} target="_blank" asChild>
+      <Pressable accessibilityRole="link" style={styles.button}>
+        <Text style={styles.label}>{label}</Text>
+      </Pressable>
+    </Link>
   );
 }
 

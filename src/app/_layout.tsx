@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 
+import { DialogHost } from '@/components/DialogHost';
 import { colors } from '@/theme/colors';
 
 export default function RootLayout() {
@@ -25,6 +26,7 @@ export default function RootLayout() {
         <Stack.Screen name="trip/[id]" options={{ title: t('tripDetail.title') }} />
         <Stack.Screen name="place/[id]" options={{ title: t('placeDetail.title') }} />
       </Stack>
+      <DialogHost />
     </>
   );
 }

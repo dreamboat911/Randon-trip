@@ -63,6 +63,8 @@ export const ko = {
     freeBody: '발길 닿는 대로 골라 보세요.',
     distance: '다음 장소까지 직선거리 약 {{km}}km',
     share: '일정 공유하기',
+    copied: '일정을 복사했어요',
+    copiedBody: '카톡처럼 보내고 싶은 곳에 붙여 넣으세요.',
     delete: '여행 삭제',
     deleteConfirm: '이 여행을 삭제할까요? 되돌릴 수 없어요.',
     sampleNotice: '앱에 담긴 유명 장소로 만든 일정이에요. 떠나기 전에 영업 여부를 확인하세요.',

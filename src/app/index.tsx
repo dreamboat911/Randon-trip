@@ -12,10 +12,12 @@ import type { Trip } from '@/domain/types';
 import { useFormat } from '@/i18n/useFormat';
 import { listTrips } from '@/storage/tripStorage';
 import { colors } from '@/theme/colors';
+import { useWide } from '@/utils/useWide';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
+  const wide = useWide();
   const [trips, setTrips] = useState<Trip[] | null>(null);
 
   useFocusEffect(
@@ -32,35 +34,59 @@ export default function HomeScreen() {
     }, []),
   );
 
+  const headline = (
+    <>
+      <Text accessibilityRole="header" style={[styles.headline, wide && styles.headlineWide]}>
+        {t('home.headline')}
+      </Text>
+      <Text style={[styles.tagline, wide && styles.taglineWide]}>{t('home.tagline')}</Text>
+    </>
+  );
+  const create = <Button label={t('home.createTrip')} onPress={() => router.push('/trip/new')} />;
+  const list = (
+    <FlatList
+      style={styles.page}
+      data={trips ?? []}
+      keyExtractor={(trip) => trip.id}
+      contentContainerStyle={[styles.list, { paddingTop: top + (wide ? 24 : 32) }]}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          {!wide && headline}
+          <Text style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>{t('home.savedTrips')}</Text>
+        </View>
+      }
+      ListEmptyComponent={
+        trips ? (
+          <View style={styles.empty}>
+            <Ionicons name="dice" size={56} color={colors.primary} />
+            <Text style={styles.emptyTitle}>{t('home.emptyTitle')}</Text>
+            <Text style={styles.emptyBody}>{t('home.emptyBody')}</Text>
+          </View>
+        ) : undefined
+      }
+      renderItem={({ item }) => <TripCard trip={item} />}
+    />
+  );
+
+  // 펼친 폴드에서는 왼쪽에 시작 버튼, 오른쪽에 내 여행을 나란히 둔다.
+  if (wide) {
+    return (
+      <View style={[styles.container, styles.spread]}>
+        <View style={[styles.leftPage, { paddingTop: top + 32, paddingBottom: bottom + 32 }]}>
+          <View style={styles.leftBody}>
+            <Ionicons name="dice" size={96} color={colors.primary} />
+            {headline}
+          </View>
+          {create}
+        </View>
+        {list}
+      </View>
+    );
+  }
   return (
     <View style={styles.container}>
-      <FlatList
-        data={trips ?? []}
-        keyExtractor={(trip) => trip.id}
-        contentContainerStyle={[styles.list, { paddingTop: top + 32 }]}
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.headline}>
-              {t('home.headline')}
-            </Text>
-            <Text style={styles.tagline}>{t('home.tagline')}</Text>
-            <Text style={styles.sectionTitle}>{t('home.savedTrips')}</Text>
-          </View>
-        }
-        ListEmptyComponent={
-          trips ? (
-            <View style={styles.empty}>
-              <Ionicons name="dice" size={56} color={colors.primary} />
-              <Text style={styles.emptyTitle}>{t('home.emptyTitle')}</Text>
-              <Text style={styles.emptyBody}>{t('home.emptyBody')}</Text>
-            </View>
-          ) : undefined
-        }
-        renderItem={({ item }) => <TripCard trip={item} />}
-      />
-      <BottomBar>
-        <Button label={t('home.createTrip')} onPress={() => router.push('/trip/new')} />
-      </BottomBar>
+      {list}
+      <BottomBar>{create}</BottomBar>
     </View>
   );
 }
@@ -92,10 +118,17 @@ function TripCard({ trip }: { trip: Trip }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  spread: { flexDirection: 'row' },
+  page: { flex: 1 },
+  leftPage: { width: '50%', paddingHorizontal: 32, backgroundColor: colors.sun },
+  leftBody: { flex: 1, justifyContent: 'center', gap: 12 },
   list: { paddingHorizontal: 20, paddingBottom: 32, gap: 16 },
   header: { gap: 10 },
   headline: { fontSize: 32, lineHeight: 42, fontWeight: '800', color: colors.text },
+  headlineWide: { fontSize: 38, lineHeight: 50 },
   tagline: { fontSize: 16, lineHeight: 24, color: colors.textMuted },
+  taglineWide: { color: colors.text },
+  sectionTitleWide: { marginTop: 0 },
   sectionTitle: { marginTop: 28, fontSize: 20, fontWeight: '700', color: colors.text },
   empty: {
     alignItems: 'center',

@@ -1,10 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BottomBar } from '@/components/BottomBar';
-import { Button } from '@/components/Button';
+import { LinkButton } from '@/components/Button';
 import { Message } from '@/components/Message';
 import { PlaceImage } from '@/components/PlaceImage';
 import { getSource } from '@/data/sources';
@@ -13,12 +13,13 @@ import type { Place } from '@/domain/types';
 import { useFormat } from '@/i18n/useFormat';
 import { getTrip } from '@/storage/tripStorage';
 import { categoryColors, colors } from '@/theme/colors';
-import { notify } from '@/utils/dialog';
 import { kakaoMapUrl } from '@/utils/maps';
+import { useWide } from '@/utils/useWide';
 
 export default function PlaceDetailScreen() {
   const { t } = useTranslation();
   const format = useFormat();
+  const wide = useWide();
   const { id, tripId } = useLocalSearchParams<{ id: string; tripId: string }>();
   const [place, setPlace] = useState<Place | null>();
 
@@ -53,49 +54,51 @@ export default function PlaceDetailScreen() {
     { label: t('placeDetail.phone'), value: place.phone },
   ].filter((fact) => fact.value);
 
-  const openMap = () =>
-    Linking.openURL(kakaoMapUrl(place)).catch(() => notify(t('common.error'), t('common.retry')));
-
   return (
-    <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <PlaceImage place={place} iconSize={88} style={styles.photo} />
-        <View style={styles.body}>
-          <Text style={[styles.category, { color: categoryColors[place.category].fg }]}>
-            {t(`category.${place.category}`)}
-          </Text>
-          <Text accessibilityRole="header" style={styles.name}>
-            {place.name}
-          </Text>
-          {place.dateUnconfirmed && (
-            <Text style={styles.warning}>{t('placeDetail.dateUnconfirmed')}</Text>
-          )}
-          {facts.map(({ label, value }) => (
-            <View key={label} style={styles.fact}>
-              <Text style={styles.factLabel}>{label}</Text>
-              <Text selectable style={styles.factValue}>
-                {value}
-              </Text>
-            </View>
-          ))}
-          {place.description && <Text style={styles.description}>{place.description}</Text>}
-          {place.sourceId === TOUR_API_SOURCE_ID && (
-            <Text style={styles.source}>{t('placeDetail.source')}</Text>
-          )}
-        </View>
-      </ScrollView>
-      <BottomBar>
-        <Button
-          label={t(place.approximateLocation ? 'placeDetail.openMap' : 'placeDetail.directions')}
-          onPress={openMap}
-        />
-      </BottomBar>
+    <View style={[styles.container, wide && styles.spread]}>
+      {wide && <PlaceImage place={place} iconSize={120} style={styles.page} />}
+      <View style={styles.page}>
+        <ScrollView contentContainerStyle={styles.content}>
+          {!wide && <PlaceImage place={place} iconSize={88} style={styles.photo} />}
+          <View style={styles.body}>
+            <Text style={[styles.category, { color: categoryColors[place.category].fg }]}>
+              {t(`category.${place.category}`)}
+            </Text>
+            <Text accessibilityRole="header" style={styles.name}>
+              {place.name}
+            </Text>
+            {place.dateUnconfirmed && (
+              <Text style={styles.warning}>{t('placeDetail.dateUnconfirmed')}</Text>
+            )}
+            {facts.map(({ label, value }) => (
+              <View key={label} style={styles.fact}>
+                <Text style={styles.factLabel}>{label}</Text>
+                <Text selectable style={styles.factValue}>
+                  {value}
+                </Text>
+              </View>
+            ))}
+            {place.description && <Text style={styles.description}>{place.description}</Text>}
+            {place.sourceId === TOUR_API_SOURCE_ID && (
+              <Text style={styles.source}>{t('placeDetail.source')}</Text>
+            )}
+          </View>
+        </ScrollView>
+        <BottomBar>
+          <LinkButton
+            label={t(place.approximateLocation ? 'placeDetail.openMap' : 'placeDetail.directions')}
+            href={kakaoMapUrl(place)}
+          />
+        </BottomBar>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  spread: { flexDirection: 'row' },
+  page: { flex: 1 },
   content: { paddingBottom: 32 },
   photo: { height: 280 },
   body: { padding: 20, gap: 10 },
